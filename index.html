@@ -2,397 +2,850 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Flashcards — Star Review (Shamrock & Ancient)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Studio — Simple Review</title>
   <style>
     :root{
-      --primary:#4169e1; --primary-dark:#27408b; --bg:#f5f7fb; --panel:#ffffff; --text:#1f2a44; --muted:#64748b; --border:#e2e8f0;
-      --radius:14px; --shadow:0 6px 20px rgba(0,0,0,.06);
-      --heading-font:'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      --body-font:'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      --card-front-bg:#fff; --card-back-bg:var(--primary); --card-border:var(--primary);
-      --star:#f5b301; --star-off:#cbd5e1;
+      --bg:#eef7f2;
+      --bg2:#f8fbff;
+      --panel:rgba(255,255,255,.88);
+      --panel-solid:#ffffff;
+      --text:#122033;
+      --muted:#607086;
+      --line:rgba(32,54,80,.16);
+      --primary:#0f7a55;
+      --primary-2:#2fc98d;
+      --accent:#245cff;
+      --danger:#c73c4a;
+      --warn:#b87512;
+      --good:#0f8c60;
+      --shadow:0 22px 70px rgba(25,55,84,.14);
+      --shadow-soft:0 12px 30px rgba(25,55,84,.10);
+      --radius:26px;
+      --font:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --display:ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      --card-front:linear-gradient(145deg,#ffffff,#edf7ff);
+      --card-back:linear-gradient(145deg,#f5fff8,#dff8e9);
+      --focus:0 0 0 4px rgba(36,92,255,.18);
     }
-    body.theme-ancient{
-      --primary:#8b4513; --primary-dark:#6f3710; --bg:#2b241d; --panel:linear-gradient(180deg,#fffaf0,#f4ead6); --text:#2e2a27; --muted:#5a4e45; --border:#d1b792;
-      --radius:16px; --shadow:0 10px 28px rgba(0,0,0,.18);
-      --heading-font:'Cinzel', serif; --body-font:'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      --card-front-bg:linear-gradient(180deg,#fff8ea,#f5e7cc); --card-back-bg:linear-gradient(180deg,#ead7b5,#d9c29a); --card-border:#8b4513;
+    body[data-theme="ancient"]{
+      --bg:#21170f; --bg2:#523820; --panel:rgba(255,243,218,.90); --panel-solid:#fff3d6;
+      --text:#2b2117; --muted:#715c45; --line:rgba(94,57,22,.22); --primary:#8b4d1d; --primary-2:#d79b47; --accent:#a96528;
+      --danger:#a8342e; --warn:#9d6418; --good:#5c8735; --card-front:linear-gradient(145deg,#fff8e7,#efd7a8); --card-back:linear-gradient(145deg,#ffe8b8,#d7a45f);
+      --shadow:0 26px 80px rgba(0,0,0,.30); --shadow-soft:0 12px 30px rgba(70,37,12,.22); --display:Georgia, Cambria, "Times New Roman", Times, serif;
     }
+    body[data-theme="midnight"]{
+      --bg:#070b16; --bg2:#111d39; --panel:rgba(17,28,55,.82); --panel-solid:#13203f;
+      --text:#eef4ff; --muted:#a8b7d1; --line:rgba(220,232,255,.16); --primary:#6e8dff; --primary-2:#a5d4ff; --accent:#c68cff;
+      --danger:#ff6f81; --warn:#f6c45f; --good:#72e2a1; --card-front:linear-gradient(145deg,#17264a,#0d1830); --card-back:linear-gradient(145deg,#273865,#111b36);
+      --shadow:0 26px 80px rgba(0,0,0,.36); --shadow-soft:0 12px 30px rgba(0,0,0,.25); --focus:0 0 0 4px rgba(158,199,255,.2);
+    }
+    *{box-sizing:border-box}
+    html,body{min-height:100%}
+    body{
+      margin:0; font-family:var(--font); color:var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(47,201,141,.24), transparent 28rem),
+        radial-gradient(circle at 88% 0%, rgba(36,92,255,.16), transparent 26rem),
+        linear-gradient(135deg,var(--bg),var(--bg2));
+      overflow-x:hidden;
+    }
+    body[data-theme="ancient"]{background:radial-gradient(circle at 18% 8%,rgba(255,176,72,.22),transparent 24rem),radial-gradient(circle at 90% 0%,rgba(183,80,20,.20),transparent 28rem),linear-gradient(135deg,var(--bg),var(--bg2))}
+    body[data-theme="midnight"]{background:radial-gradient(circle at 14% 10%,rgba(110,141,255,.25),transparent 28rem),radial-gradient(circle at 84% 8%,rgba(198,140,255,.20),transparent 28rem),linear-gradient(135deg,var(--bg),var(--bg2))}
+    body::before{
+      content:""; position:fixed; inset:0; pointer-events:none; opacity:.42;
+      background-image:linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+      background-size:46px 46px; mask-image:radial-gradient(circle at center,black 0,transparent 78%);
+    }
+    button,input,textarea,select{font:inherit}
+    button{border:0}
+    .shell{width:min(1100px,calc(100% - 28px)); margin:22px auto 38px; position:relative; z-index:1}
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; margin-bottom:18px;
+      border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.42); backdrop-filter:blur(18px); box-shadow:var(--shadow-soft)
+    }
+    body[data-theme="midnight"] .topbar{background:rgba(18,29,57,.56)}
+    body[data-theme="ancient"] .topbar{background:rgba(255,238,198,.52)}
+    .brand{display:flex; align-items:center; gap:12px; min-width:0}
+    .logo{width:44px; height:44px; display:grid; place-items:center; color:white; font-weight:950; letter-spacing:-.05em; border-radius:16px; background:linear-gradient(135deg,var(--primary),var(--primary-2)); box-shadow:0 12px 26px rgba(15,122,85,.22); flex:0 0 auto}
+    .brand h1{margin:0; font-size:clamp(1.1rem,2vw,1.55rem); line-height:1}
+    .brand p{margin:.18rem 0 0; color:var(--muted); font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .top-actions{display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:9px}
+    .pill{display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:7px 10px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--text); font-weight:750}
+    .pill select,.pill input{border:0; outline:none; background:transparent; color:var(--text); font-weight:800}
+    .pill input{width:18px; height:18px; accent-color:var(--primary)}
+    .panel{border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); box-shadow:var(--shadow); backdrop-filter:blur(18px); overflow:hidden}
+    .panel.pad{padding:20px}
+    .view{display:none}.view.active{display:block}
+    .import-grid{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr); gap:18px; align-items:stretch}
+    .panel-header{padding:22px 22px 0}
+    .eyebrow{font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--primary); font-weight:950}
+    h2{margin:.28rem 0 .35rem; font-size:clamp(1.55rem,3.3vw,2.45rem); letter-spacing:-.045em; line-height:1.03}
+    h3{margin:.2rem 0 .65rem; font-size:1.08rem}
+    .subtle{color:var(--muted); line-height:1.55}
+    .import-zone{padding:0 22px 22px}
+    .deck-row{display:grid; grid-template-columns:1fr auto; gap:10px; margin:14px 0}
+    .field,textarea{width:100%; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.72); color:var(--text); padding:13px 14px; outline:none; transition:box-shadow .18s,border-color .18s,background .18s}
+    body[data-theme="midnight"] .field, body[data-theme="midnight"] textarea{background:rgba(255,255,255,.06)}
+    body[data-theme="ancient"] .field, body[data-theme="ancient"] textarea{background:rgba(255,253,245,.76)}
+    .field:focus,textarea:focus,select:focus{box-shadow:var(--focus); border-color:var(--accent)}
+    textarea{min-height:305px; resize:vertical; line-height:1.55; tab-size:3}
+    .button-row{display:flex; align-items:center; flex-wrap:wrap; gap:10px}
+    .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 15px; border-radius:14px; cursor:pointer; color:white; background:linear-gradient(135deg,var(--primary),var(--primary-2)); font-weight:900; text-decoration:none; box-shadow:0 14px 24px rgba(15,122,85,.18); transition:transform .12s ease,filter .18s ease,box-shadow .18s ease; user-select:none}
+    .btn:hover{transform:translateY(-1px); filter:saturate(1.06); box-shadow:0 18px 34px rgba(15,122,85,.23)}
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{background:var(--panel-solid); color:var(--text); border:1px solid var(--line); box-shadow:none}
+    .btn.ghost{background:transparent; color:var(--muted); border:1px dashed var(--line); box-shadow:none}
+    .btn.danger{background:linear-gradient(135deg,var(--danger),#ff8068)}
+    .btn.good{background:linear-gradient(135deg,var(--good),#3ed28d)}
+    .btn.small{min-height:34px; padding:7px 10px; border-radius:12px; font-size:.9rem}
+    .btn:disabled{opacity:.52; cursor:not-allowed; transform:none; filter:grayscale(.2)}
+    .preview-box{display:grid; gap:14px}
+    .big-number{font-size:3.2rem; font-weight:950; letter-spacing:-.07em; line-height:1; color:var(--primary)}
+    .mini-stats{display:grid; gap:10px}
+    .mini-stat{display:flex; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.48); color:var(--muted); font-weight:800}
+    body[data-theme="midnight"] .mini-stat{background:rgba(255,255,255,.055)}
+    .mini-stat strong{color:var(--text)}
+    .format-help{margin-top:10px; border-top:1px solid var(--line); padding-top:12px}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; border:1px solid var(--line); background:rgba(0,0,0,.06); padding:2px 6px; border-radius:7px; font-size:.84em; font-weight:850}
+    body[data-theme="midnight"] .kbd{background:rgba(255,255,255,.09)}
 
-    *,*::before,*::after{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0; font-family:var(--body-font); background:var(--bg); color:var(--text); display:flex; align-items:flex-start; justify-content:center; padding:16px; overflow-x:hidden}
-
-    /* Ancient background */
-    .bg{position:fixed; inset:0; z-index:0; overflow:hidden; display:none}
-    body.theme-ancient .bg{display:block}
-    .bg img{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:110%; height:auto; max-height:110%; object-fit:contain; filter:contrast(1.02) saturate(0.95)}
-    .vignette,.grain,.torch{position:absolute; inset:0; pointer-events:none}
-    .vignette{z-index:1; background:radial-gradient(120vmax 80vmax at 50% 55%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%); mix-blend-mode:multiply}
-    .grain{z-index:2; opacity:.18; mix-blend-mode:overlay; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>"); background-size:140px 140px; animation:grainShift 9s linear infinite}
-    @keyframes grainShift{from{transform:translate3d(0,0,0)} to{transform:translate3d(-140px,-140px,0)}}
-    .torch{z-index:3; --x:50%; --y:40%; --r1:10vmin; --r2:40vmin; background:radial-gradient(circle at var(--x) var(--y), rgba(255,240,200,0.20) 0, rgba(255,215,160,0.12) var(--r1), rgba(0,0,0,0) var(--r2)); mix-blend-mode:soft-light; animation:torchFlicker 2.4s ease-in-out infinite}
-    @keyframes torchFlicker{0%{filter:brightness(1) blur(.1px)}50%{filter:brightness(1.06) blur(.2px)}100%{filter:brightness(1) blur(.1px)}}
-    canvas#dust{position:absolute; inset:0; z-index:4; pointer-events:none; mix-blend-mode:screen}
-
-    .app{position:relative; z-index:5; width:min(900px,100%); display:grid; gap:16px}
-    .panel{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px}
-    h1,h2{margin:.2rem 0 1rem; font-weight:700; text-align:center; font-family:var(--heading-font); color:var(--primary)}
-
-    button{appearance:none; border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; color:#fff; background:var(--primary); transition:transform .08s ease, background .2s ease; box-shadow:0 2px 10px rgba(0,0,0,.12)}
-    button:hover{background:var(--primary-dark)}
-    button:active{transform:translateY(1px)}
-    .btn-outline{background:#fff; color:var(--primary); border:1px solid var(--primary); box-shadow:none}
-    .btn-ghost{background:transparent; color:var(--muted); border:1px dashed var(--border)}
-
-    .switch{display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--text); font-weight:600}
-    select.theme-select{appearance:none; padding:6px 12px; border-radius:10px; border:1px solid var(--border); background:#fff; font-weight:700; color:var(--primary); cursor:pointer}
-
-    #import-text{width:100%; min-height:180px; resize:vertical; padding:10px; border:2px solid var(--primary); border-radius:10px; font-size:16px}
-    #import-note{color:var(--muted); text-align:center; margin:.5rem 0 1rem}
-    .import-actions{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
-
-    #study-panel{display:none}
-    .toolbar{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; margin-bottom:10px}
-    .progress-wrap{display:grid; gap:8px}
-    .progress-row{display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted)}
-    .bar{height:10px; background:#eef2ff; border-radius:999px; overflow:hidden; border:1px solid var(--border)}
-    .bar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg, var(--primary), #7aa2ff)}
-
-    .card-container{perspective:1200px; margin:10px auto}
-    .card{width:min(520px, 96vw); height:300px; margin-inline:auto; border-radius:16px; position:relative; transform-style:preserve-3d; transition:transform .6s; cursor:pointer}
-    .card.flipped{transform:rotateY(180deg)}
-    .card-side{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:18px; border:2px solid var(--card-border); border-radius:16px; background:var(--card-front-bg); box-shadow:var(--shadow); backface-visibility:hidden; font-size:clamp(18px, 3.2vw, 26px); font-weight:700}
-    .card-side.back{transform:rotateY(180deg); background:var(--card-back-bg); color:#111}
-
-    .nav-buttons{display:flex; justify-content:center; gap:10px; margin:10px 0}
-
-    /* Star button */
-    .star-btn{display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--text); border:1px solid var(--border)}
-    .star-icon{width:20px; height:20px; display:inline-block;}
-    .star-icon svg{width:100%; height:100%; fill:var(--star-off)}
-    .starred .star-icon svg{fill:var(--star)}
-
-    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; background:#111827; color:#f9fafb; padding:2px 6px; border-radius:6px; font-size:12px}
-
-    .toast{position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:#111; color:#fff; padding:10px 14px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:10}
-    .toast.show{opacity:1; transform:translate(-50%, -6px)}
-
-    @media (max-width: 520px){ .card{height:240px} }
+    .study-grid{display:grid; grid-template-columns:1fr; gap:18px}
+    .study-head{padding:18px 18px 0}
+    .deck-meta{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px}
+    .deck-meta h2{font-size:clamp(1.35rem,2.7vw,2rem); margin:0}
+    .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{display:inline-flex; align-items:center; gap:6px; min-height:31px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.48); color:var(--muted); font-weight:850; font-size:.86rem}
+    body[data-theme="midnight"] .chip{background:rgba(255,255,255,.055)}
+    .chip.good{color:var(--good)} .chip.danger{color:var(--danger)}
+    .controls{display:flex; flex-wrap:wrap; gap:9px; align-items:center; padding:0 18px 14px}
+    .segmented{display:flex; padding:4px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.46); gap:4px; flex-wrap:wrap}
+    body[data-theme="midnight"] .segmented{background:rgba(255,255,255,.045)}
+    .segmented button{color:var(--muted); background:transparent; border-radius:12px; padding:8px 11px; cursor:pointer; font-weight:900}
+    .segmented button.active{background:var(--panel-solid); color:var(--primary); box-shadow:var(--shadow-soft)}
+    .mode-note{padding:0 18px 14px; color:var(--muted); font-size:.92rem; line-height:1.45}
+    .progress-block{padding:0 18px 16px}
+    .progress-text{display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-weight:850; font-size:.92rem; margin-bottom:8px}
+    .progress{height:12px; border-radius:999px; background:rgba(0,0,0,.08); border:1px solid var(--line); overflow:hidden}
+    body[data-theme="midnight"] .progress{background:rgba(255,255,255,.08)}
+    .progress > i{display:block; width:0; height:100%; background:linear-gradient(90deg,var(--primary),var(--primary-2),var(--accent)); transition:width .22s ease}
+    .card-stage{padding:4px 18px 18px; display:grid; place-items:center; perspective:1300px}
+    .flashcard{width:min(720px,100%); height:clamp(295px,44vh,420px); position:relative; transform-style:preserve-3d; transition:transform .55s cubic-bezier(.2,.8,.2,1); cursor:pointer; outline:none}
+    .flashcard.flipped{transform:rotateY(180deg)}
+    .flashcard:focus-visible{box-shadow:var(--focus); border-radius:28px}
+    .side{position:absolute; inset:0; display:grid; place-items:center; padding:28px; border-radius:28px; border:1px solid var(--line); box-shadow:var(--shadow); backface-visibility:hidden; overflow:hidden}
+    .side::before{content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 14% 14%,rgba(255,255,255,.55),transparent 16rem),linear-gradient(135deg,transparent,rgba(255,255,255,.12)); opacity:.82}
+    .front{background:var(--card-front)} .back{background:var(--card-back); transform:rotateY(180deg)}
+    .side-content{position:relative; text-align:center; display:grid; place-items:center; gap:14px; max-width:100%}
+    .face-label{display:inline-flex; align-items:center; justify-content:center; color:var(--muted); font-weight:950; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:rgba(255,255,255,.46)}
+    body[data-theme="midnight"] .face-label{background:rgba(255,255,255,.08)}
+    .term{font-family:var(--display); font-size:clamp(2.1rem,6vw,4.6rem); font-weight:850; letter-spacing:-.04em; line-height:1.05; text-wrap:balance; overflow-wrap:anywhere}
+    .definition{font-size:clamp(1.45rem,4.4vw,3.2rem); font-weight:850; line-height:1.12; text-wrap:balance; overflow-wrap:anywhere}
+    .flip-hint{color:var(--muted); font-size:.9rem; font-weight:750}
+    .study-actions,.rating-row{display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; padding:0 18px 18px}
+    .rating-row{padding-bottom:22px}.rating-row .btn{min-width:155px}
+    .type-box{display:none; padding:0 18px 18px}.type-box.active{display:block}
+    .type-grid{display:grid; grid-template-columns:1fr auto; gap:10px}.answer-feedback{margin-top:8px; color:var(--muted); font-weight:850; min-height:24px}.answer-feedback.correct{color:var(--good)}.answer-feedback.close{color:var(--warn)}.answer-feedback.wrong{color:var(--danger)}
+    .end-screen{display:none; padding:18px}.end-screen.active{display:block}
+    .summary-card{text-align:center; padding:24px; border:1px solid var(--line); border-radius:24px; background:linear-gradient(145deg,rgba(255,255,255,.70),rgba(255,255,255,.32))}
+    body[data-theme="midnight"] .summary-card{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.03))}
+    .summary-card h3{font-size:clamp(1.55rem,3vw,2.25rem); margin:.1rem 0 .45rem; letter-spacing:-.035em}.summary-actions{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px}
+    .drawer{margin:0 18px 18px; border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.36); overflow:hidden}
+    body[data-theme="midnight"] .drawer{background:rgba(255,255,255,.045)}
+    .drawer summary{cursor:pointer; padding:13px 15px; font-weight:950; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center}.drawer summary::-webkit-details-marker{display:none}.drawer summary::after{content:"+"; color:var(--muted); font-size:1.2rem}.drawer[open] summary::after{content:"−"}
+    .drawer-body{padding:0 15px 15px; display:grid; gap:12px}
+    .search-row{display:grid; grid-template-columns:1fr auto; gap:8px}.card-list{display:grid; gap:8px; max-height:270px; overflow:auto; padding-right:4px}.list-card{border:1px solid var(--line); border-radius:15px; padding:10px 11px; background:rgba(255,255,255,.48); cursor:pointer; display:grid; gap:4px; text-align:left; color:var(--text); transition:transform .12s,border-color .18s,background .18s}body[data-theme="midnight"] .list-card{background:rgba(255,255,255,.055)}.list-card:hover{transform:translateY(-1px); border-color:rgba(36,92,255,.35)}.list-card.current{border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary)}.list-top{display:flex; justify-content:space-between; gap:10px; align-items:center}.list-front{font-weight:950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}.list-back{color:var(--muted); font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}.badgetext{color:var(--muted); font-size:.9rem; font-weight:850}.empty{padding:18px; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:18px}
+    .toast{position:fixed; left:50%; bottom:18px; transform:translate(-50%,14px); opacity:0; pointer-events:none; z-index:10; background:#111827; color:#fff; border-radius:999px; padding:11px 15px; font-weight:850; box-shadow:0 14px 32px rgba(0,0,0,.25); transition:opacity .18s,transform .18s}.toast.show{opacity:1; transform:translate(-50%,0)}
+    .hidden{display:none!important}
+    @media(max-width:860px){.import-grid{grid-template-columns:1fr}.topbar{border-radius:22px; align-items:flex-start; flex-direction:column}.top-actions{justify-content:flex-start;width:100%}.deck-row,.type-grid,.search-row{grid-template-columns:1fr}.rating-row .btn{flex:1 1 100%}.study-actions .btn{flex:1 1 auto}.brand p{white-space:normal}.flashcard{height:335px}textarea{min-height:250px}.hide-mobile{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important; transition-duration:.001ms!important; scroll-behavior:auto!important}}
   </style>
 </head>
-<body>
-  <div class="bg" aria-hidden="true">
-    <img src="qualis-artifex-logo.png" alt="" />
-    <div class="vignette"></div>
-    <div class="grain"></div>
-    <div class="torch"></div>
-    <canvas id="dust"></canvas>
-  </div>
-
-  <div class="app">
-    <!-- Main / Import -->
-    <div id="import-panel" class="panel" aria-labelledby="import-title">
-      <h1 id="import-title">Import Flashcard Data</h1>
-      <p id="import-note">Paste two columns (Front ↔ Back). Tabs preferred, commas ok. One card per line.
-        <br/>Example: <span class="kbd">amo</span> ⇄ <span class="kbd">I love</span></p>
-      <textarea id="import-text" placeholder="import here"></textarea>
-      <div class="import-actions">
-        <button id="import-btn" aria-label="Import">Import Cards</button>
-        <button class="btn-outline" id="sample-btn" type="button">Load Sample</button>
-      </div>
-    </div>
-
-    <!-- Study -->
-    <div id="study-panel" class="panel" aria-labelledby="study-title">
-      <h2 id="study-title">Study</h2>
-      <div class="toolbar" role="group" aria-label="Study controls">
-        <label class="switch"><input type="checkbox" id="reverse-switch"/> <span>Reverse (Back→Front)</span></label>
-        <button class="btn-outline" id="shuffle-btn" type="button">Shuffle</button>
-        <button class="btn-outline" id="restart-btn" type="button">Restart</button>
-        <button class="btn-outline" id="main-menu-btn" type="button">Main Menu</button>
-        <button class="star-btn" id="star-btn" type="button" aria-pressed="false" title="Toggle star (S)">
-          <span class="star-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.62L12 2 9.19 8.62 2 9.24l5.46 4.73L5.82 21z"/></svg>
-          </span>
-          <span id="star-label">Star</span>
-        </button>
-        <select id="theme-select" class="theme-select" aria-label="Theme">
-          <option value="shamrock">Shamrock</option>
-          <option value="ancient">Ancient</option>
-        </select>
-      </div>
-
-      <div class="progress-wrap" aria-live="polite">
-        <div class="progress-row">
-          <div id="progress-info">0 / 0 • 0 starred</div>
-          <div id="hint-keys" class="hide-mobile">Flip: <span class="kbd">Space</span> • Star: <span class="kbd">S</span> • Next: <span class="kbd">N</span></div>
-        </div>
-        <div class="bar" aria-hidden="true"><i id="bar-fill"></i></div>
-      </div>
-
-      <div class="card-container" id="card-area">
-        <div class="card" id="flashcard" tabindex="0" role="button" aria-label="Flashcard (click or press Space to flip)">
-          <div class="card-side front" id="card-front">Front</div>
-          <div class="card-side back" id="card-back">Back</div>
+<body data-theme="shamrock">
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">QA</div>
+        <div>
+          <h1>Flashcard Studio</h1>
+          <p>A simple review loop: flip, choose Got it or Missed it, keep moving.</p>
         </div>
       </div>
-
-      <div class="nav-buttons" id="nav-area">
-        <button id="prev-btn" type="button">← Previous</button>
-        <button id="next-btn" type="button">Next →</button>
+      <div class="top-actions">
+        <label class="pill">Theme
+          <select id="themeSelect" aria-label="Theme">
+            <option value="shamrock">Shamrock</option>
+            <option value="ancient">Ancient</option>
+            <option value="midnight">Midnight</option>
+          </select>
+        </label>
+        <button class="btn secondary small" id="homeBtn" type="button">Import</button>
+        <button class="btn secondary small" id="resumeBtn" type="button">Resume</button>
       </div>
+    </header>
 
-      <div id="end-options" style="display:none; text-align:center; margin-top:12px">
-        <p style="color:var(--muted); margin-bottom:10px">End of round!</p>
-        <div style="display:flex; gap:8px; justify-content:center">
-          <button id="end-restart" type="button">Restart from Beginning</button>
-          <button class="btn-outline" id="end-menu" type="button">Main Menu</button>
-          <button id="end-starred" type="button" style="display:none">Study Starred Only</button>
+    <main id="importView" class="view active">
+      <section class="import-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="eyebrow">Import</div>
+            <h2>Paste your flashcards</h2>
+            <p class="subtle">One card per line. Put the front first, then the answer. Tabs are best, but commas, arrows, pipes, and two spaces work too.</p>
+          </div>
+          <div class="import-zone">
+            <div class="deck-row">
+              <input class="field" id="deckName" value="Latin Review Deck" aria-label="Deck name" />
+              <button class="btn secondary" id="pasteBtn" type="button">Paste</button>
+            </div>
+            <textarea id="importText" spellcheck="false" placeholder="amo&#9;I love&#10;puella&#9;girl&#10;fortis&#9;brave, strong"></textarea>
+            <div class="button-row" style="margin-top:12px">
+              <button class="btn" id="importBtn" type="button">Start Studying</button>
+              <button class="btn secondary" id="sampleBtn" type="button">Load Sample</button>
+              <button class="btn secondary" id="fileBtn" type="button">Import File</button>
+              <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+              <input id="fileInput" class="hidden" type="file" accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json" />
+            </div>
+            <p class="subtle" id="parseMessage" style="margin:.8rem 0 0">Ready for a deck.</p>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <aside class="panel pad preview-box">
+          <div>
+            <div class="eyebrow">Preview</div>
+            <div class="big-number" id="previewCount">0</div>
+            <p class="subtle" style="margin:.3rem 0 0">valid cards detected</p>
+          </div>
+          <div class="mini-stats" aria-live="polite">
+            <div class="mini-stat"><span>Skipped lines</span><strong id="previewIssues">0</strong></div>
+            <div class="mini-stat"><span>Duplicates skipped</span><strong id="previewDupes">0</strong></div>
+            <div class="mini-stat"><span>Detected format</span><strong id="previewDelim">—</strong></div>
+          </div>
+          <details class="format-help">
+            <summary><strong>Accepted formats</strong></summary>
+            <p class="subtle">Examples: <span class="kbd">amo ↔ I love</span>, <span class="kbd">amo,I love</span>, <span class="kbd">amo | I love</span>, or a tab-separated spreadsheet paste.</p>
+          </details>
+        </aside>
+      </section>
+    </main>
+
+    <main id="studyView" class="view">
+      <section class="study-grid">
+        <div class="panel">
+          <div class="study-head">
+            <div class="deck-meta">
+              <div>
+                <div class="eyebrow">Study</div>
+                <h2 id="activeDeckName">Deck</h2>
+              </div>
+              <div class="chips" aria-live="polite">
+                <span class="chip" id="statTotal">0 cards</span>
+                <span class="chip danger" id="statMissed">0 missed</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="segmented" aria-label="Study mode">
+              <button type="button" data-mode="all" class="active">All Cards</button>
+              <button type="button" data-mode="missed">Practice Missed</button>
+            </div>
+            <label class="pill"><input type="checkbox" id="reverseToggle" /> Reverse</label>
+            <button class="btn secondary small" id="shuffleBtn" type="button">Shuffle</button>
+            <button class="btn secondary small" id="restartBtn" type="button">Restart</button>
+          </div>
+
+          <div class="mode-note" id="modeNote">Use Missed it for cards you want to see again. Use Got it to clear a card from the missed pile.</div>
+
+          <div class="progress-block">
+            <div class="progress-text"><span id="progressInfo">0 / 0</span><span class="hide-mobile">Flip <span class="kbd">Space</span> · Move with arrows · Missed <span class="kbd">1</span> · Got it <span class="kbd">2</span></span></div>
+            <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+          </div>
+
+          <div id="cardArea">
+            <div class="card-stage">
+              <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flashcard. Click or press space to flip.">
+                <div class="side front">
+                  <div class="side-content">
+                    <span class="face-label" id="frontLabel">Front</span>
+                    <div class="term" id="frontText">—</div>
+                    <div class="flip-hint">Click or press Space to reveal</div>
+                  </div>
+                </div>
+                <div class="side back">
+                  <div class="side-content">
+                    <span class="face-label" id="backLabel">Back</span>
+                    <div class="definition" id="backText">—</div>
+                    <div class="flip-hint">Choose Got it or Missed it</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="study-actions">
+              <button class="btn secondary" id="prevBtn" type="button">← Previous</button>
+              <button class="btn secondary" id="flipBtn" type="button">Flip</button>
+              <button class="btn secondary" id="nextBtn" type="button">Next →</button>
+            </div>
+
+            <div class="rating-row">
+              <button class="btn danger" id="missedBtn" type="button">Missed it</button>
+              <button class="btn good" id="gotBtn" type="button">Got it</button>
+            </div>
+
+            <details class="drawer" id="practiceDrawer">
+              <summary>Optional typing practice</summary>
+              <div class="drawer-body">
+                <label class="pill" style="width:max-content"><input type="checkbox" id="typeToggle" /> Type the answer before flipping</label>
+                <div class="type-box" id="typeBox">
+                  <div class="type-grid">
+                    <input class="field" id="typedAnswer" placeholder="Type the answer, then press Enter" autocomplete="off" />
+                    <button class="btn secondary" id="checkAnswerBtn" type="button">Check</button>
+                  </div>
+                  <div class="answer-feedback" id="answerFeedback"></div>
+                </div>
+              </div>
+            </details>
+
+            <details class="drawer">
+              <summary>Deck list and tools</summary>
+              <div class="drawer-body">
+                <div class="search-row">
+                  <input class="field" id="searchCards" placeholder="Search cards…" />
+                  <button class="btn secondary" id="clearSearchBtn" type="button">Clear</button>
+                </div>
+                <div class="card-list" id="cardList"></div>
+                <div class="button-row">
+                  <button class="btn secondary" id="copyTsvBtn" type="button">Copy TSV</button>
+                  <button class="btn secondary" id="downloadJsonBtn" type="button">Download JSON</button>
+                  <button class="btn secondary" id="resetProgressBtn" type="button">Clear Missed</button>
+                </div>
+                <p class="subtle" style="margin:0">Missed-card progress is stored only in this browser.</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="end-screen" id="endScreen">
+            <div class="summary-card">
+              <div class="eyebrow">Round complete</div>
+              <h3 id="endTitle">Nice work.</h3>
+              <p class="subtle" id="endSummary">You finished the round.</p>
+              <div class="summary-actions">
+                <button class="btn" id="endRestartBtn" type="button">Study Again</button>
+                <button class="btn secondary" id="endMissedBtn" type="button">Practice Missed</button>
+                <button class="btn ghost" id="endImportBtn" type="button">Import New Deck</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-  /* ---------------- Ancient background dust ---------------- */
-  let dustCtx=null,dustCanvas=null,dustRAF=null,motes=null,dpr=1; let W=0,H=0;
-  function dustSize(){ if(!dustCanvas||!dustCtx) return; dpr=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight; dustCanvas.width=W*dpr; dustCanvas.height=H*dpr; dustCtx.setTransform(dpr,0,0,dpr,0,0); }
-  function startDust(){
-    if(dustCtx) return;
-    dustCanvas=document.getElementById('dust'); if(!dustCanvas) return;
-    dustCtx=dustCanvas.getContext('2d'); motes=[]; dustSize(); addEventListener('resize',dustSize);
-    const N=90;
-    function reset(p){ p.x=Math.random()*W; p.y=Math.random()*H; p.r=Math.random()*2.0+0.7; p.a=Math.random()*Math.PI*2; p.s=(Math.random()*0.3+0.05); p.o=Math.random()*0.35+0.25; p.color=Math.random()>0.5?'#fff7d6':'#fceabb'; }
-    for(let i=0;i<N;i++){ let p={}; reset(p); motes.push(p); }
-    (function tick(){ if(!dustCtx) return;
-      dustCtx.clearRect(0,0,W,H);
-      for(const p of motes){
-        p.a+=(Math.random()-0.5)*0.05; p.x+=Math.cos(p.a)*p.s; p.y+=Math.sin(p.a)*p.s*0.6;
-        if(p.x<-10||p.x>W+10||p.y<-10||p.y>H+10){ reset(p); }
-        dustCtx.globalAlpha=p.o; dustCtx.beginPath(); dustCtx.arc(p.x,p.y,p.r,0,Math.PI*2); dustCtx.closePath();
-        dustCtx.fillStyle=p.color; dustCtx.shadowBlur=10; dustCtx.shadowColor=p.color; dustCtx.fill(); dustCtx.shadowBlur=0;
-      }
-      dustRAF=requestAnimationFrame(tick);
-    })();
-  }
-  function stopDust(){ if(!dustCtx) return; if(dustRAF) cancelAnimationFrame(dustRAF); removeEventListener('resize',dustSize); dustCtx.clearRect(0,0,W,H); dustCtx=null; dustCanvas=null; motes=null; dustRAF=null; }
+(() => {
+  const STORAGE_PREFIX = 'qa_flashcards_clean:';
+  const LAST_DECK_KEY = STORAGE_PREFIX + 'lastDeck';
+  const THEME_KEY = STORAGE_PREFIX + 'theme';
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
 
-  /* ---------------- App State ---------------- */
-  let allCards=[];            // [{id, front, back, starred:boolean}]
-  let ready=[];               // array of indices into allCards for current round
-  let currentPos=-1;          // position in `ready`
-  let reverseMode=false;      // show back on front
+  const els = {
+    body: document.body,
+    importView: $('#importView'), studyView: $('#studyView'),
+    themeSelect: $('#themeSelect'), homeBtn: $('#homeBtn'), resumeBtn: $('#resumeBtn'),
+    deckName: $('#deckName'), importText: $('#importText'), importBtn: $('#importBtn'), sampleBtn: $('#sampleBtn'),
+    fileBtn: $('#fileBtn'), fileInput: $('#fileInput'), clearBtn: $('#clearBtn'), pasteBtn: $('#pasteBtn'), parseMessage: $('#parseMessage'),
+    previewCount: $('#previewCount'), previewIssues: $('#previewIssues'), previewDupes: $('#previewDupes'), previewDelim: $('#previewDelim'),
+    activeDeckName: $('#activeDeckName'), statTotal: $('#statTotal'), statMissed: $('#statMissed'),
+    progressInfo: $('#progressInfo'), progressFill: $('#progressFill'), modeNote: $('#modeNote'),
+    cardArea: $('#cardArea'), endScreen: $('#endScreen'), endTitle: $('#endTitle'), endSummary: $('#endSummary'),
+    flashcard: $('#flashcard'), frontText: $('#frontText'), backText: $('#backText'), frontLabel: $('#frontLabel'), backLabel: $('#backLabel'),
+    reverseToggle: $('#reverseToggle'), typeToggle: $('#typeToggle'), shuffleBtn: $('#shuffleBtn'), restartBtn: $('#restartBtn'),
+    prevBtn: $('#prevBtn'), nextBtn: $('#nextBtn'), flipBtn: $('#flipBtn'), missedBtn: $('#missedBtn'), gotBtn: $('#gotBtn'),
+    typeBox: $('#typeBox'), typedAnswer: $('#typedAnswer'), checkAnswerBtn: $('#checkAnswerBtn'), answerFeedback: $('#answerFeedback'),
+    cardList: $('#cardList'), searchCards: $('#searchCards'), clearSearchBtn: $('#clearSearchBtn'),
+    copyTsvBtn: $('#copyTsvBtn'), downloadJsonBtn: $('#downloadJsonBtn'), resetProgressBtn: $('#resetProgressBtn'),
+    endRestartBtn: $('#endRestartBtn'), endMissedBtn: $('#endMissedBtn'), endImportBtn: $('#endImportBtn'),
+    toast: $('#toast')
+  };
 
-  // Elements
-  const importPanel=document.getElementById('import-panel');
-  const studyPanel=document.getElementById('study-panel');
-  const importText=document.getElementById('import-text');
-  const importBtn=document.getElementById('import-btn');
-  const sampleBtn=document.getElementById('sample-btn');
+  const sampleDeck = [
+    'amo\tI love',
+    'amas\tyou love',
+    'amat\the/she/it loves',
+    'puella\tgirl',
+    'servus\tslave; servant',
+    'via\troad; way',
+    'fortis\tbrave; strong',
+    'magnus\tlarge; great',
+    'celeriter\tquickly',
+    'Roma\tRome'
+  ].join('\n');
 
-  const progressInfo=document.getElementById('progress-info');
-  const barFill=document.getElementById('bar-fill');
-  const flashcard=document.getElementById('flashcard');
-  const frontEl=document.getElementById('card-front');
-  const backEl=document.getElementById('card-back');
+  let state = {
+    deckId:null,
+    name:'Latin Review Deck',
+    cards:[],
+    order:[],
+    pos:-1,
+    mode:'all',
+    reverse:false,
+    typed:false,
+    shuffle:true
+  };
 
-  const prevBtn=document.getElementById('prev-btn');
-  const nextBtn=document.getElementById('next-btn');
-  const cardArea=document.getElementById('card-area');
-  const navArea=document.getElementById('nav-area');
-  const endOptions=document.getElementById('end-options');
-  const endRestart=document.getElementById('end-restart');
-  const endMenu=document.getElementById('end-menu');
-  const endStarred=document.getElementById('end-starred');
-
-  const restartBtn=document.getElementById('restart-btn');
-  const mainMenuBtn=document.getElementById('main-menu-btn');
-  const reverseSwitch=document.getElementById('reverse-switch');
-  const shuffleBtn=document.getElementById('shuffle-btn');
-  const starBtn=document.getElementById('star-btn');
-  const starLabel=document.getElementById('star-label');
-
-  const themeSelect=document.getElementById('theme-select');
-  const toastEl=document.getElementById('toast');
-
-  // Utils
-  function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr }
-  function djb2(str){let h=5381; for(let i=0;i<str.length;i++){ h=((h<<5)+h)+str.charCodeAt(i); h|=0 } return h.toString(36) }
-  function deckIdFrom(cards){ return djb2(cards.map(c=>c.front+'\u241f'+c.back).join('\u241e')) }
-  function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); setTimeout(()=>toastEl.classList.remove('show'),1200); }
-
-  function setProgress(){
-    const total=ready.length; const idx=Math.max(0, Math.min(currentPos+1, total));
-    const starred=allCards.filter(c=>c.starred).length;
-    progressInfo.textContent=`${idx} / ${total} • ${starred} starred`;
-    const pct = total? Math.round((idx/total)*100) : 0;
-    barFill.style.width=pct+"%";
+  let toastTimer = null;
+  function toast(message){
+    clearTimeout(toastTimer);
+    els.toast.textContent = message;
+    els.toast.classList.add('show');
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1400);
   }
 
-  function loadDeckState(deckId){ try{ return JSON.parse(localStorage.getItem('deck:'+deckId)||'{}') }catch{ return {} } }
-  function saveDeckState(deckId, state){ try{ localStorage.setItem('deck:'+deckId, JSON.stringify(state)); }catch{} }
-
-  function saveStars(){ if(!deckId) return; const obj={cards:{}}; for(const c of allCards){ obj.cards[c.id]={starred:!!c.starred} } saveDeckState(deckId, obj); }
-
-  // Import
-  sampleBtn.addEventListener('click', ()=>{
-    importText.value=['amo\tI love','laudo\tI praise','porto\tI carry','puella\tgirl','rosa\trose'].join('\n');
-    importText.focus();
-  });
-
-  let deckId=null; let deckSaved=null; let studyingStarredOnly=false;
-
-  importBtn.addEventListener('click', ()=>{
-    const raw=importText.value.trim();
-    if(!raw){ alert('Please paste some two-column data first.'); return;}
-    const lines=raw.split(/\r?\n/).filter(l=>l.trim());
-    const parsed=lines.map(line=>{
-      let parts=line.split('\t'); if(parts.length<2){parts=line.split(',')}
-      return {front:(parts[0]||'').trim(), back:parts.slice(1).join(',').trim()}
-    }).filter(x=>x.front&&x.back);
-    if(!parsed.length){ alert('No valid lines found. Each line needs at least two columns.'); return;}
-
-    const id=deckIdFrom(parsed);
-    const saved=loadDeckState(id);
-    allCards=parsed.map(({front,back})=>{
-      const cid=djb2(front+'\u241f'+back);
-      const savedCard=(saved.cards||{})[cid]||{};
-      return { id:cid, front, back, starred:!!savedCard.starred };
-    });
-    startStudy(id, saved);
-  });
-
-  function startStudy(id, saved){
-    deckId=id; deckSaved=saved||{}; studyingStarredOnly=false;
-    ready=buildReady(false);
-    currentPos=-1;
-    importPanel.style.display='none';
-    studyPanel.style.display='block';
-    resetCardInstant();
-    drawNext();
-  }
-
-  function buildReady(starOnly){
-    const indices = allCards.map((_,i)=>i).filter(i=>!starOnly || allCards[i].starred);
-    return shuffle(indices);
-  }
-
-  function resetCardInstant(){
-    // Fix: prevent brief flipped flash between cards
-    flashcard.style.transition='none';
-    flashcard.classList.remove('flipped');
-    void flashcard.offsetHeight; // force reflow
-    flashcard.style.transition='transform .6s';
-  }
-
-  function currentCard(){ if(currentPos<0||currentPos>=ready.length) return null; return allCards[ ready[currentPos] ]; }
-
-  function updateDisplay(){
-    const c=currentCard(); if(!c) return;
-    resetCardInstant();
-    frontEl.textContent=reverseMode?c.back:c.front;
-    backEl.textContent=reverseMode?c.front:c.back;
-    starBtn.classList.toggle('starred', !!c.starred);
-    starBtn.setAttribute('aria-pressed', c.starred? 'true':'false');
-    starLabel.textContent = c.starred? 'Starred' : 'Star';
-    endOptions.style.display='none';
-    cardArea.style.display='block';
-    navArea.style.display='flex';
-    setProgress();
-  }
-
-  function drawNext(){
-    if(currentPos < ready.length-1){
-      currentPos++;
-      updateDisplay();
-      return;
+  function hashString(str){
+    let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+    for(let i=0, ch; i<str.length; i++){
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
     }
-    // end
-    endOfRound();
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
 
-  function drawPrev(){ if(currentPos>0){ currentPos--; updateDisplay(); } }
-
-  function endOfRound(){
-    cardArea.style.display='none';
-    navArea.style.display='none';
-    endOptions.style.display='block';
-    // toggle starred-only visibility
-    const starredCount = allCards.filter(c=>c.starred).length;
-    endStarred.style.display = starredCount>0 ? 'inline-block' : 'none';
+  function normalizeText(str){
+    return String(str || '').replace(/\u00a0/g,' ').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").trim();
   }
 
-  function goToMainMenu(){
-    ready=[]; allCards=[]; currentPos=-1; studyingStarredOnly=false;
-    studyPanel.style.display='none';
-    importPanel.style.display='block';
+  function stripOuterQuotes(s){
+    s = normalizeText(s);
+    if((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1,-1).trim();
+    return s;
   }
 
-  // Card interactions
-  flashcard.addEventListener('click', ()=>{
-    flashcard.classList.toggle('flipped');
+  function csvSplit(line){
+    const out = []; let cur = ''; let quote = false;
+    for(let i=0; i<line.length; i++){
+      const ch = line[i];
+      if(ch === '"'){
+        if(quote && line[i+1] === '"'){ cur += '"'; i++; }
+        else quote = !quote;
+      }else if(ch === ',' && !quote){ out.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur.trim());
+    return out.map(stripOuterQuotes);
+  }
+
+  function splitLine(line){
+    const clean = normalizeText(line);
+    if(!clean || clean.startsWith('#')) return {parts:[], delim:'skip'};
+    const delimiters = [
+      {name:'tab', rx:/\t+/},
+      {name:'arrow', rx:/\s*(?:↔|⇄|=>|→|->)\s*/},
+      {name:'pipe', rx:/\s*\|\s*/},
+      {name:'semicolon', rx:/\s*;\s*/},
+      {name:'colon', rx:/\s+:\s+/},
+      {name:'two spaces', rx:/\s{2,}/}
+    ];
+    for(const d of delimiters){
+      const parts = clean.split(d.rx).map(stripOuterQuotes).filter(Boolean);
+      if(parts.length >= 2) return {parts, delim:d.name};
+    }
+    const csv = csvSplit(clean).filter(Boolean);
+    if(csv.length >= 2) return {parts:csv, delim:'comma'};
+    return {parts:[], delim:'unknown'};
+  }
+
+  function parseCards(raw){
+    const lines = String(raw || '').split(/\r?\n/);
+    const cards = []; const seen = new Set(); const delimCounts = {};
+    let invalid = 0, dupes = 0;
+    for(const line of lines){
+      if(!line.trim()) continue;
+      const {parts, delim} = splitLine(line);
+      if(parts.length < 2){ invalid++; continue; }
+      delimCounts[delim] = (delimCounts[delim] || 0) + 1;
+      const front = normalizeText(parts[0]);
+      const back = normalizeText(parts.slice(1).join(delim === 'tab' ? '\t' : ', '));
+      if(!front || !back){ invalid++; continue; }
+      const key = (front + '\u241f' + back).toLowerCase();
+      if(seen.has(key)){ dupes++; continue; }
+      seen.add(key);
+      cards.push({ id:hashString(front + '\u241f' + back), front, back, missed:false, got:0, missedCount:0, last:0 });
+    }
+    const bestDelim = Object.entries(delimCounts).sort((a,b) => b[1] - a[1])[0]?.[0] || '—';
+    return {cards, invalid, dupes, bestDelim};
+  }
+
+  function updatePreview(){
+    const result = parseCards(els.importText.value);
+    els.previewCount.textContent = result.cards.length;
+    els.previewIssues.textContent = result.invalid;
+    els.previewDupes.textContent = result.dupes;
+    els.previewDelim.textContent = result.bestDelim;
+    const bits = [`${result.cards.length} valid card${result.cards.length === 1 ? '' : 's'} detected`];
+    if(result.invalid) bits.push(`${result.invalid} skipped`);
+    if(result.dupes) bits.push(`${result.dupes} duplicate${result.dupes === 1 ? '' : 's'} skipped`);
+    els.parseMessage.textContent = bits.join(' · ') + '.';
+  }
+
+  function storageKey(deckId){ return STORAGE_PREFIX + 'deck:' + deckId; }
+  function toTSV(cards){ return cards.map(c => `${c.front}\t${c.back}`).join('\n'); }
+  function makeDeckId(name,cards){ return hashString(name.trim() + '\u241e' + cards.map(c => c.front + '\u241f' + c.back).join('\u241e')); }
+
+  function applySavedData(cards, deckId){
+    try{
+      const saved = JSON.parse(localStorage.getItem(storageKey(deckId)) || '{}');
+      const map = saved.cardData || {};
+      return cards.map(card => {
+        const old = map[card.id] || {};
+        return {...card, missed:!!old.missed, got:old.got || 0, missedCount:old.missedCount || 0, last:old.last || 0};
+      });
+    }catch(err){ return cards; }
+  }
+
+  function saveDeckData(){
+    if(!state.deckId || !state.cards.length) return;
+    const cardData = {};
+    state.cards.forEach(card => cardData[card.id] = {missed:!!card.missed, got:card.got || 0, missedCount:card.missedCount || 0, last:card.last || 0});
+    const payload = {name:state.name, deckId:state.deckId, savedAt:Date.now(), cardData};
+    try{
+      localStorage.setItem(storageKey(state.deckId), JSON.stringify(payload));
+      localStorage.setItem(LAST_DECK_KEY, JSON.stringify({name:state.name, raw:toTSV(state.cards), deckId:state.deckId, savedAt:Date.now()}));
+    }catch(err){ console.warn('Could not save deck data', err); }
+  }
+
+  function importDeckFromText(raw, name){
+    const parsed = parseCards(raw);
+    if(parsed.cards.length === 0){ toast('No valid two-column cards found'); return false; }
+    const cleanName = normalizeText(name) || 'Untitled Deck';
+    const deckId = makeDeckId(cleanName, parsed.cards);
+    const cards = applySavedData(parsed.cards, deckId);
+    state = {...state, deckId, name:cleanName, cards, mode:'all', pos:-1, order:[], reverse:false, typed:false, shuffle:true};
+    els.reverseToggle.checked = false;
+    els.typeToggle.checked = false;
+    setMode('all', false);
+    showView('study');
+    startRound('all');
+    saveDeckData();
+    toast(`Imported ${cards.length} cards`);
+    return true;
+  }
+
+  function importDeckFromJSON(text){
+    try{
+      const obj = JSON.parse(text);
+      const name = normalizeText(obj.name || obj.deckName || 'Imported Deck');
+      let cards = [];
+      if(Array.isArray(obj.cards)){
+        cards = obj.cards.map(item => {
+          const front = normalizeText(item.front || item.term);
+          const back = normalizeText(item.back || item.definition);
+          return {id:item.id || hashString(front + '\u241f' + back), front, back, missed:!!item.missed, got:item.got || 0, missedCount:item.missedCount || 0, last:item.last || 0};
+        }).filter(c => c.front && c.back);
+      }
+      if(!cards.length) throw new Error('No cards array');
+      const deckId = obj.deckId || makeDeckId(name, cards);
+      cards = applySavedData(cards, deckId);
+      state = {...state, deckId, name, cards, mode:'all', pos:-1, order:[], reverse:false, typed:false, shuffle:true};
+      setMode('all', false); showView('study'); startRound('all'); saveDeckData(); toast(`Imported ${cards.length} cards`);
+      return true;
+    }catch(err){ return false; }
+  }
+
+  function showView(which){
+    els.importView.classList.toggle('active', which === 'import');
+    els.studyView.classList.toggle('active', which === 'study');
+    if(which === 'import') updatePreview();
+  }
+
+  function eligibleCards(mode = state.mode){
+    if(mode === 'missed') return state.cards.filter(c => c.missed);
+    return [...state.cards];
+  }
+
+  function labelForMode(mode){ return {all:'All Cards', missed:'Practice Missed'}[mode] || 'All Cards'; }
+  function noteForMode(mode){
+    if(mode === 'missed') return 'This round only shows cards you marked “Missed it.” Click “Got it” to clear a card from this pile.';
+    return 'Use Missed it for cards you want to see again. Use Got it to clear a card from the missed pile.';
+  }
+
+  function setMode(mode, restart = true){
+    state.mode = mode;
+    $$('[data-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+    els.modeNote.textContent = noteForMode(mode);
+    if(restart) startRound(mode);
+  }
+
+  function shuffleArray(arr){
+    const copy = [...arr];
+    for(let i = copy.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function startRound(mode = state.mode){
+    const eligible = eligibleCards(mode);
+    const ids = eligible.map(c => state.cards.indexOf(c));
+    state.order = state.shuffle ? shuffleArray(ids) : ids;
+    state.pos = -1;
+    els.endScreen.classList.remove('active');
+    els.cardArea.classList.remove('hidden');
+    if(state.order.length === 0) showEndScreen();
+    else nextCard();
+    updateAllUI();
+  }
+
+  function currentCard(){
+    const index = state.order[state.pos];
+    return typeof index === 'number' ? state.cards[index] : null;
+  }
+
+  function deckStats(){
+    return {
+      total: state.cards.length,
+      missed: state.cards.filter(c => c.missed).length
+    };
+  }
+
+  function showEndScreen(){
+    els.cardArea.classList.add('hidden');
+    els.endScreen.classList.add('active');
+    const stats = deckStats();
+    els.endTitle.textContent = state.order.length ? 'Round complete.' : `No cards in ${labelForMode(state.mode).toLowerCase()}.`;
+    els.endSummary.textContent = `${stats.missed} missed · ${stats.total} total.`;
+    els.endMissedBtn.disabled = eligibleCards('missed').length === 0;
+    updateAllUI();
+  }
+
+  function nextCard(){
+    if(state.pos < state.order.length - 1){ state.pos++; renderCard(); }
+    else showEndScreen();
+  }
+
+  function prevCard(){
+    if(state.pos > 0){ state.pos--; renderCard(); }
+    else toast('This is the first card');
+  }
+
+  function resetFlip(){
+    els.flashcard.style.transition = 'none';
+    els.flashcard.classList.remove('flipped');
+    void els.flashcard.offsetHeight;
+    els.flashcard.style.transition = '';
+  }
+
+  function renderCard(){
+    const card = currentCard();
+    if(!card){ showEndScreen(); return; }
+    resetFlip();
+    els.frontLabel.textContent = state.reverse ? 'Answer' : 'Prompt';
+    els.backLabel.textContent = state.reverse ? 'Prompt' : 'Answer';
+    els.frontText.textContent = state.reverse ? card.back : card.front;
+    els.backText.textContent = state.reverse ? card.front : card.back;
+    els.typedAnswer.value = '';
+    els.answerFeedback.textContent = '';
+    els.answerFeedback.className = 'answer-feedback';
+    updateAllUI();
+  }
+
+  function flipCard(force){
+    if(force === true) els.flashcard.classList.add('flipped');
+    else if(force === false) els.flashcard.classList.remove('flipped');
+    else els.flashcard.classList.toggle('flipped');
+  }
+
+  function markCard(result){
+    const card = currentCard(); if(!card) return;
+    card.last = Date.now();
+    if(result === 'got'){
+      card.got = (card.got || 0) + 1;
+      card.missed = false;
+      toast('Cleared from missed');
+    }else{
+      card.missedCount = (card.missedCount || 0) + 1;
+      card.missed = true;
+      toast('Added to missed');
+    }
+    saveDeckData(); updateAllUI();
+    setTimeout(() => nextCard(), 220);
+  }
+
+
+  function updateAllUI(){
+    els.activeDeckName.textContent = state.name || 'Deck';
+    const stats = deckStats();
+    els.statTotal.textContent = `${stats.total} card${stats.total === 1 ? '' : 's'}`;
+    els.statMissed.textContent = `${stats.missed} missed`;
+    const total = state.order.length;
+    const current = Math.min(Math.max(state.pos + 1, 0), total);
+    els.progressInfo.textContent = `${labelForMode(state.mode)} · ${current} / ${total}`;
+    els.progressFill.style.width = total ? `${Math.round((current / total) * 100)}%` : '0%';
+    els.typeBox.classList.toggle('active', state.typed);
+    renderList();
+  }
+
+  function renderList(){
+    const q = normalizeText(els.searchCards.value).toLowerCase();
+    const current = currentCard();
+    const filtered = state.cards.filter(card => !q || card.front.toLowerCase().includes(q) || card.back.toLowerCase().includes(q));
+    if(!filtered.length){ els.cardList.innerHTML = '<div class="empty">No cards match that search.</div>'; return; }
+    els.cardList.innerHTML = filtered.map(card => {
+      const originalIndex = state.cards.indexOf(card);
+      const badges = card.missed ? 'missed' : '—';
+      const active = current && current.id === card.id ? ' current' : '';
+      return `<button class="list-card${active}" type="button" data-index="${originalIndex}">
+        <span class="list-top"><span class="list-front">${escapeHTML(card.front)}</span><span class="badgetext">${escapeHTML(badges || '—')}</span></span>
+        <span class="list-back">${escapeHTML(card.back)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function escapeHTML(str){ return String(str).replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch])); }
+
+  function jumpToIndex(index){
+    let pos = state.order.indexOf(index);
+    if(pos === -1){ state.order.splice(Math.max(0,state.pos + 1),0,index); pos = state.order.indexOf(index); }
+    state.pos = pos; renderCard();
+  }
+
+  function normalizeAnswer(s){ return normalizeText(s).toLowerCase().replace(/[.,;:!?()[\]{}"']/g,'').replace(/\s+/g,' '); }
+  function levenshtein(a,b){
+    const dp = Array.from({length:b.length + 1}, (_,i) => i);
+    for(let i=1; i<=a.length; i++){
+      let prev = dp[0]; dp[0] = i;
+      for(let j=1; j<=b.length; j++){
+        const temp = dp[j];
+        dp[j] = a[i-1] === b[j-1] ? prev : Math.min(prev + 1, dp[j] + 1, dp[j-1] + 1);
+        prev = temp;
+      }
+    }
+    return dp[b.length];
+  }
+  function similarity(a,b){
+    a = normalizeAnswer(a); b = normalizeAnswer(b);
+    if(!a || !b) return 0;
+    if(a === b) return 1;
+    const longer = a.length > b.length ? a : b;
+    const shorter = a.length > b.length ? b : a;
+    return (longer.length - levenshtein(longer, shorter)) / longer.length;
+  }
+
+  function checkTypedAnswer(){
+    const card = currentCard(); if(!card) return;
+    const target = state.reverse ? card.front : card.back;
+    const sim = similarity(els.typedAnswer.value, target);
+    els.answerFeedback.className = 'answer-feedback';
+    if(sim === 1){
+      els.answerFeedback.textContent = 'Correct.'; els.answerFeedback.classList.add('correct'); flipCard(true); markCard('got');
+    }else if(sim >= .78){
+      els.answerFeedback.textContent = `Very close. Answer: ${target}`; els.answerFeedback.classList.add('close'); flipCard(true);
+    }else{
+      els.answerFeedback.textContent = `Not quite. Answer: ${target}`; els.answerFeedback.classList.add('wrong'); flipCard(true); markCard('missed');
+    }
+  }
+
+  function download(filename, text){
+    const blob = new Blob([text], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  function resetProgress(){
+    if(!state.cards.length) return;
+    if(!confirm('Clear missed-card progress for this deck?')) return;
+    state.cards.forEach(card => { card.missed = false; card.got = 0; card.missedCount = 0; card.last = 0; });
+    saveDeckData(); setMode('all'); toast('Progress cleared');
+  }
+
+  function loadLastDeck(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(LAST_DECK_KEY) || '{}');
+      if(!saved.raw){ toast('No saved deck yet'); return; }
+      els.importText.value = saved.raw;
+      els.deckName.value = saved.name || 'Restored Deck';
+      importDeckFromText(saved.raw, saved.name || 'Restored Deck');
+    }catch(err){ toast('Could not restore last deck'); }
+  }
+
+  els.importText.addEventListener('input', updatePreview);
+  els.sampleBtn.addEventListener('click', () => { els.importText.value = sampleDeck; els.deckName.value = 'Latin Review Deck'; updatePreview(); toast('Sample loaded'); });
+  els.clearBtn.addEventListener('click', () => { els.importText.value = ''; updatePreview(); els.importText.focus(); });
+  els.pasteBtn.addEventListener('click', async () => {
+    try{ const text = await navigator.clipboard.readText(); if(text){ els.importText.value = text; updatePreview(); toast('Pasted'); } }
+    catch(err){ toast('Clipboard permission blocked'); }
   });
-  flashcard.addEventListener('keydown', (e)=>{
-    if(e.code==='Space'){ e.preventDefault(); flashcard.click(); }
+  els.importBtn.addEventListener('click', () => {
+    const raw = els.importText.value.trim();
+    if(!raw){ toast('Paste cards first'); return; }
+    if(raw.startsWith('{') && importDeckFromJSON(raw)) return;
+    importDeckFromText(raw, els.deckName.value);
+  });
+  els.fileBtn.addEventListener('click', () => els.fileInput.click());
+  els.fileInput.addEventListener('change', async () => {
+    const file = els.fileInput.files[0]; if(!file) return;
+    const text = await file.text();
+    if(file.name.toLowerCase().endsWith('.json') && importDeckFromJSON(text)) return;
+    els.importText.value = text; els.deckName.value = file.name.replace(/\.[^.]+$/,'') || 'Imported Deck'; updatePreview(); toast('File loaded');
+  });
+  els.homeBtn.addEventListener('click', () => showView('import'));
+  els.resumeBtn.addEventListener('click', loadLastDeck);
+  $$('.segmented [data-mode]').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+  els.reverseToggle.addEventListener('change', () => { state.reverse = els.reverseToggle.checked; renderCard(); });
+  els.shuffleBtn.addEventListener('click', () => { startRound(state.mode); toast('Round shuffled'); });
+  els.restartBtn.addEventListener('click', () => { startRound(state.mode); toast('Round restarted'); });
+  els.flashcard.addEventListener('click', () => flipCard());
+  els.flipBtn.addEventListener('click', () => flipCard());
+  els.prevBtn.addEventListener('click', prevCard);
+  els.nextBtn.addEventListener('click', nextCard);
+  els.missedBtn.addEventListener('click', () => markCard('missed'));
+  els.gotBtn.addEventListener('click', () => markCard('got'));
+  els.typeToggle.addEventListener('change', () => { state.typed = els.typeToggle.checked; updateAllUI(); if(state.typed) els.typedAnswer.focus(); });
+  els.checkAnswerBtn.addEventListener('click', checkTypedAnswer);
+  els.typedAnswer.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); checkTypedAnswer(); } });
+  els.searchCards.addEventListener('input', renderList);
+  els.clearSearchBtn.addEventListener('click', () => { els.searchCards.value = ''; renderList(); });
+  els.cardList.addEventListener('click', e => { const btn = e.target.closest('[data-index]'); if(btn) jumpToIndex(Number(btn.dataset.index)); });
+  els.copyTsvBtn.addEventListener('click', async () => {
+    try{ await navigator.clipboard.writeText(toTSV(state.cards)); toast('TSV copied'); }
+    catch(err){ toast('Copy blocked by browser'); }
+  });
+  els.downloadJsonBtn.addEventListener('click', () => {
+    const payload = JSON.stringify({name:state.name, deckId:state.deckId, exportedAt:new Date().toISOString(), cards:state.cards}, null, 2);
+    const safeName = (state.name || 'flashcards').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();
+    download(`${safeName || 'flashcards'}-deck.json`, payload); toast('JSON downloaded');
+  });
+  els.resetProgressBtn.addEventListener('click', resetProgress);
+  els.endRestartBtn.addEventListener('click', () => startRound(state.mode));
+  els.endMissedBtn.addEventListener('click', () => setMode('missed'));
+  els.endImportBtn.addEventListener('click', () => showView('import'));
+  els.themeSelect.addEventListener('change', () => { document.body.dataset.theme = els.themeSelect.value; localStorage.setItem(THEME_KEY, els.themeSelect.value); });
+
+  window.addEventListener('keydown', e => {
+    const activeTag = document.activeElement?.tagName;
+    const typing = ['INPUT','TEXTAREA','SELECT'].includes(activeTag);
+    if(els.studyView.classList.contains('active') && !typing){
+      if(e.code === 'Space'){ e.preventDefault(); flipCard(); }
+      else if(e.key === 'ArrowRight' || e.key.toLowerCase() === 'n'){ e.preventDefault(); nextCard(); }
+      else if(e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p'){ e.preventDefault(); prevCard(); }
+      else if(e.key === '1'){ e.preventDefault(); markCard('missed'); }
+      else if(e.key === '2' || e.key === '3'){ e.preventDefault(); markCard('got'); }
+      else if(e.key.toLowerCase() === 'r'){ e.preventDefault(); els.reverseToggle.checked = !els.reverseToggle.checked; state.reverse = els.reverseToggle.checked; renderCard(); }
+    }
   });
 
-  // Nav & Controls
-  prevBtn.addEventListener('click', drawPrev);
-  nextBtn.addEventListener('click', ()=>{ drawNext(); });
-  restartBtn.addEventListener('click', ()=>{ studyingStarredOnly=false; ready=buildReady(false); currentPos=-1; drawNext(); });
-  reverseSwitch.addEventListener('change', e=>{ reverseMode=e.target.checked; updateDisplay(); });
-  shuffleBtn.addEventListener('click', ()=>{ ready=shuffle(ready); currentPos=-1; toast('Shuffled'); drawNext(); });
-  mainMenuBtn.addEventListener('click', goToMainMenu);
-
-  // Star toggling
-  function toggleStar(){
-    const c=currentCard(); if(!c) return;
-    c.starred=!c.starred;
-    starBtn.classList.toggle('starred', c.starred);
-    starBtn.setAttribute('aria-pressed', c.starred? 'true':'false');
-    starLabel.textContent = c.starred? 'Starred' : 'Star';
-    saveStars();
-    setProgress();
-  }
-  starBtn.addEventListener('click', toggleStar);
-
-  // End-of-round actions
-  endRestart.addEventListener('click', ()=>{ studyingStarredOnly=false; ready=buildReady(false); currentPos=-1; drawNext(); });
-  endMenu.addEventListener('click', goToMainMenu);
-  endStarred.addEventListener('click', ()=>{
-    studyingStarredOnly=true;
-    ready=buildReady(true);
-    if(ready.length===0){ toast('No starred cards yet'); return; }
-    currentPos=-1; drawNext();
-  });
-
-  // Keyboard shortcuts
-  window.addEventListener('keydown', (e)=>{
-    if(studyPanel.style.display!=='block') return;
-    if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
-    if(e.code==='Space'){ e.preventDefault(); flashcard.click(); }
-    else if(e.key==='s' || e.key==='S'){ toggleStar(); }
-    else if(e.key==='n' || e.key==='N' || e.key==='ArrowRight'){ drawNext(); }
-    else if(e.key==='ArrowLeft'){ drawPrev(); }
-  });
-
-  /* ---------------- Theme ---------------- */
-  const THEME_KEY='qa_srs_theme';
-  function applyTheme(nameRaw){
-    const name = (nameRaw==='ancient'||nameRaw==='shamrock') ? nameRaw : 'ancient';
-    document.body.classList.toggle('theme-ancient', name==='ancient');
-    if(themeSelect){ themeSelect.value=name; }
-    try{ localStorage.setItem(THEME_KEY,name);}catch{}
-    if(name==='ancient'){ startDust(); toast('Theme: Ancient'); }
-    else { stopDust(); toast('Theme: Shamrock'); }
-  }
-  if(themeSelect){ themeSelect.addEventListener('change', ()=> applyTheme(themeSelect.value)); }
-  applyTheme(localStorage.getItem(THEME_KEY) || 'ancient');
+  const savedTheme = localStorage.getItem(THEME_KEY) || 'shamrock';
+  document.body.dataset.theme = savedTheme;
+  els.themeSelect.value = savedTheme;
+  updatePreview();
+})();
 </script>
 </body>
 </html>
